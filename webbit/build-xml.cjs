@@ -61,9 +61,14 @@ const start = seq([
   sense
 ]);
 
-const board = `<block type="board" x="20" y="20"><field name="type_">wifi</field><field name="device_">請填 Device ID</field>${NOTE('鬼屋大探險（積木版）：先在這裏填板子的 Device ID，再按「執行」。遊戲畫面會在右邊展示區出現（可按放大）。', 80)}<statement name="callbacks_">${start}</statement></block>`;
+// 一按「執行」就先顯示遊戲畫面（不用等板子連上）。板子未上線時，開發板積木裏面的程式不會開始，
+// 以前畫面會一片空白，看不出是否在運作。
+const JS_OPEN = JS_A.slice(0, JS_A.indexOf('if(f.contentWindow)'));
+const openFirst = `<block type="new_text_show" x="20" y="20">${NOTE('⓪ 一按「執行」就先打開遊戲畫面；板子連上後，燈光才會由板子控制。', 60)}<value name="text">${T(`<img src="data:," style="display:none" onerror="${JS_OPEN}">`)}</value></block>`;
 
-const xml = `<xml xmlns="https://developers.google.com/blockly/xml"><variables>${VARS.map((v, i) => `<variable id="v${i}">${v}</variable>`).join('')}</variables>${board}</xml>`;
+const board = `<block type="board" x="20" y="140"><field name="type_">wifi</field><field name="device_">請填 Device ID</field>${NOTE('鬼屋大探險（積木版）：先在這裏填板子的 Device ID，再按「執行」。遊戲畫面會在右邊展示區出現（可按放大）。', 80)}<statement name="callbacks_">${start}</statement></block>`;
+
+const xml = `<xml xmlns="https://developers.google.com/blockly/xml"><variables>${VARS.map((v, i) => `<variable id="v${i}">${v}</variable>`).join('')}</variables>${openFirst}${board}</xml>`;
 
 if (require.main === module) {
   const out = path.join(__dirname, '鬼屋大探險-積木版.xml');
