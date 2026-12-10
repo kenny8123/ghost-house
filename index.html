@@ -384,8 +384,8 @@ if(BRIDGE){
     const num=v=>{v=+v;return isFinite(v)?v:0};
     fake._bit_detected_val_.left=num(m.l);fake._bit_detected_val_.right=num(m.r);fake._bit_mpu9250_val_.pitch=num(m.p);
     const a=num(m.a),b=num(m.b);
-    if(BR.a!==null&&a>BR.a)setLevel(level-1);
-    if(BR.b!==null&&b>BR.b)setLevel(level+1);
+    if(BR.a!==null&&a>BR.a)setLevel(level-Math.min(2,a-BR.a));   /* 0.1 秒內按了幾下就減幾級 */
+    if(BR.b!==null&&b>BR.b)setLevel(level+Math.min(2,b-BR.b));
     BR.a=a;BR.b=b;BR.lastT=performance.now();
     if(WB.state!=='on'){WB.b=fake;WB.state='on';WB.base=null;WB.max=null;WB.raw=-1;WB.firstT=0;WB.lastLed='';
       WB.useLight=WB.useTilt=true;wbStatus('積木已連接！先移開手電筒按「量環境光」，再貼近按「量最亮」','on');$('hud').classList.add('show');ui();toast('Web:Bit 積木已連接');SFX.refill()}
