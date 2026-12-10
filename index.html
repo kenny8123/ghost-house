@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鬼屋大探險</title>
+<meta name="claude:search" content="打地鼠式一頁網頁遊戲：深夜用手電筒照射被榕樹包圍的廢棄洋樓，窗戶不斷冒出怪物，照到就得分；BOSS 要照 5 秒，有人求救時要照纏住他的怪物 3 秒。可用鍵盤滑鼠，或連接 Web:Bit 用光感控制亮度、傾斜控制方向、A/B 鍵調耗電層級。限時加時、電池無限。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@900&text=%E9%AC%BC%E5%B1%8B%E5%A4%A7%E6%8E%A2%E9%9A%AA0123456789%E5%BF%AB%E5%88%B0%E4%BA%86%EF%BC%81%E5%8A%A0%E6%B2%B9%E6%99%82%E9%96%93%E7%B5%90%E6%9D%9F%E6%9C%89%E4%BA%BA%E6%B1%82%E6%95%91BOS%E5%87%BA%E7%8F%BE%E7%A7%92%2B&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 深夜探險的緊張與好玩，句子短、指示直接
+   IDEA: 一支真手電筒的操作台＋打地鼠遊戲機，對著月夜下的廢棄洋樓
+   PICTURE: 民雄鬼屋夜景（images 資料夾，可替換），暖黃圓光掃過破窗，怪物從窗口冒出
+   COLOUR and TYPE: 苔綠黑夜為主、手電筒暖黃為輔、警示紅點綴；標題 Noto Serif TC 900，內文系統黑體
+   LAYOUT: 上方情境畫面填滿、下方控制台固定，整頁不用上下捲動 */
+:root{color-scheme:dark;--bg:#060a09;--panel:#0f1613;--card:#0a100e;--line:#24322b;--ink:#ebe6d3;--dim:#9ba693;--amber:#ffcf6b;--red:#ff5a4e;--ok:#86d68f;--blue:#7fc4ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.top{display:flex;align-items:center;gap:10px;padding:6px clamp(10px,2vw,20px);border-bottom:1px solid var(--line);background:#090f0d}
+.top h1{margin:0;font:900 clamp(22px,2.6vw,30px)/1.1 "Noto Serif TC",serif;color:var(--amber);letter-spacing:.08em;white-space:nowrap}
+.sp{flex:1}
+.btn{font:inherit;font-size:15px;color:var(--ink);background:#16201c;border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 14px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#43594d}
+.btn.wb{display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:#555;flex:none}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}.dot.wait{background:#e9c44f}.dot.err{background:var(--red)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.stage{flex:1;min-height:0;position:relative;display:grid;place-items:center;background:#020403;overflow:hidden}
+#cv{display:block;touch-action:none;cursor:ew-resize}
+.toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(8,12,10,.85);border:1px solid #3a4a40;border-radius:999px;padding:6px 16px;font-size:15px;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none;z-index:3}
+.toast.show{opacity:1}.toast.warn{border-color:var(--red);color:#ffd0cb}
+.banner{position:absolute;left:50%;top:15%;transform:translate(-50%,-50%) scale(.8);font:900 clamp(26px,5vw,54px)/1.1 "Noto Serif TC",serif;color:var(--amber);text-shadow:0 0 18px rgba(0,0,0,.9),0 4px 0 #3a2200;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;text-align:center;white-space:nowrap;z-index:3}
+.banner small{display:block;font:700 clamp(15px,2vw,20px)/1.4 "Microsoft JhengHei","PingFang TC",sans-serif;color:var(--ink);margin-top:6px}
+.banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.banner.red{color:var(--red)}.banner.blue{color:var(--blue)}
+.banner.pulse{animation:pl .5s ease-in-out infinite alternate}
+@keyframes pl{to{transform:translate(-50%,-50%) scale(1.08)}}
+.hud{position:absolute;left:10px;bottom:10px;background:rgba(8,12,10,.8);border:1px solid #33453b;border-radius:10px;padding:5px 10px;font-size:13px;color:var(--dim);display:none;gap:10px;align-items:center;z-index:2}
+.hud.show{display:flex}.hud b{color:var(--ink)}
+.panel{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1.45fr) minmax(0,1.2fr) minmax(0,1fr);gap:10px;padding:10px clamp(10px,2vw,20px) max(10px,env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;gap:6px;justify-content:center}
+.lab{font-size:13px;color:var(--dim);display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
+.lab b{color:var(--ink);font-weight:700;font-size:14px}
+.row{display:flex;align-items:center;gap:8px}
+.arrow{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid #3a4a40;background:#18231f;color:var(--amber);font-size:20px;cursor:pointer;display:grid;place-items:center;touch-action:none}
+.arrow:active{background:#2a372f}.arrow:disabled{opacity:.35}
+input[type=range]{flex:1;height:44px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:6px;background:linear-gradient(90deg,#1b2621,#3a4a40,#1b2621)}
+input[type=range]::-moz-range-track{height:10px;border-radius:6px;background:#2a3830}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff3cf,var(--amber) 55%,#b9822a);border:2px solid #1a1205;box-shadow:0 0 14px rgba(255,207,107,.6)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--amber);border:2px solid #1a1205}
+.levels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.levels.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lv{height:40px;border-radius:10px;border:1px solid #33433a;background:#141d19;color:var(--ink);font:700 16px/1 "Microsoft JhengHei","PingFang TC",sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.lv i{display:block;height:4px;border-radius:2px;background:#4b5a50}
+.lv[aria-pressed=true]{background:var(--amber);color:#1c1405;border-color:var(--amber);box-shadow:0 0 16px rgba(255,207,107,.35)}
+.lv[aria-pressed=true] i{background:#1c1405}
+.lv:disabled{cursor:not-allowed}.lv:disabled:not([aria-pressed=true]){opacity:.4}
+.batt{position:relative;height:16px;border:2px solid #74827a;border-radius:5px;padding:2px;margin-right:6px}
+.batt::after{content:"";position:absolute;right:-6px;top:3px;width:4px;height:6px;border-radius:0 2px 2px 0;background:#74827a}
+.fill{height:100%;width:100%;border-radius:2px;background:var(--ok);transition:background .3s}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.big{font:900 clamp(26px,3.4vw,38px)/1 "Noto Serif TC",serif;color:var(--amber);font-variant-numeric:tabular-nums}
+.big.time.low{color:var(--red);animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{opacity:.45}}
+.sm{font-size:12px;color:var(--dim)}
+.over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(2,5,4,.68);backdrop-filter:blur(2px);overflow:auto;padding:10px;z-index:5}
+.over[hidden]{display:none}
+.card{max-width:580px;width:100%;background:rgba(12,19,16,.95);border:1px solid #34463b;border-radius:18px;padding:16px 20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.card h2{margin:0 0 6px;font:900 32px/1.1 "Noto Serif TC",serif;color:var(--amber);letter-spacing:.06em}
+.card p{margin:6px 0}.card ul,.card ol{margin:6px 0;padding-left:20px}.card li{margin:2px 0}
+.keys{color:var(--dim);font-size:14px}
+.go{margin-top:10px;width:100%;min-height:48px;font-size:18px;font-weight:700;background:var(--amber);color:#1c1405;border:0}
+.go:hover{filter:brightness(1.08)}
+.stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0;text-align:center}
+.stat div{background:#0a100e;border:1px solid var(--line);border-radius:10px;padding:8px 4px}.stat b{display:block;font:900 26px/1.1 "Noto Serif TC",serif;color:var(--amber)}
+.field{display:flex;gap:8px;margin:8px 0}
+.field input[type=text]{flex:1;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #3a4a40;background:#0a100e;color:var(--ink)}
+.meter{height:12px;border-radius:6px;background:#1a231f;overflow:hidden}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6b5a2a,var(--amber))}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0;font-size:14px}
+.read div{background:#0a100e;border:1px solid var(--line);border-radius:10px;padding:6px 8px}.read b{display:block;font-size:20px;color:var(--ink)}
+.chk{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;margin:6px 0}.chk label{display:flex;gap:6px;align-items:center;min-height:32px}
+.chk input{width:20px;height:20px}
+.status{font-size:14px;color:var(--dim);min-height:22px}
+@media(max-width:860px){.panel{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}}
+@media(max-width:480px){.grp{padding:6px 9px;border-radius:12px}.arrow{width:40px;height:40px}.top .btn{padding:0 9px;font-size:14px}.card h2{font-size:26px}.card{padding:12px 14px;font-size:15px}.hide-s{display:none}}
+@media(max-height:560px){.top{padding-block:3px}.panel{padding-block:6px}.grp{padding-block:4px}.lv,.arrow{height:36px}}
+@media(prefers-reduced-motion:reduce){.banner.pulse,.big.time.low{animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>鬼屋大探險</h1>
+  <span class="sp"></span>
+  <button class="btn wb" id="wbBtn" type="button"><span class="dot" id="wbDot"></span><span>Web:Bit</span></button>
+  <button class="btn" id="mute" type="button" aria-pressed="false">聲音：開</button>
+  <button class="btn hide-s" id="help" type="button">說明</button>
+  <button class="btn" id="restart" type="button">重新開始</button>
+</header>
+<main class="stage" id="stage">
+  <canvas id="cv" aria-label="民雄鬼屋夜景，怪物會從窗口冒出，手電筒圓形燈光可左右移動"></canvas>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="banner" id="banner" aria-live="assertive"></div>
+  <div class="hud" id="hud"><span class="dot on"></span>Web:Bit　光感 <b id="hudLight">0</b>　亮度 <b id="hudB">0</b>　傾斜 <b id="hudTilt">0°</b></div>
+
+  <div class="over" id="intro">
+    <div class="card">
+      <h2>鬼屋大探險</h2>
+      <p>深夜的民雄鬼屋，窗口不斷冒出怪物！用手電筒照住牠們，就像打地鼠一樣得分。</p>
+      <ul>
+        <li><b>普通怪物</b>：每 3 秒冒出一隻，燈光照到立即消失（+10 分，時間 +2 秒）。</li>
+        <li><b>BOSS</b>：紅光大怪物，要照住 <b>5 秒</b>才會消失（+50 分，+5 秒）。</li>
+        <li><b>有人求救</b>：小探險家被怪物纏住，照住那隻怪物 <b>3 秒</b>救出他（+30 分，+3 秒）。</li>
+        <li>限時 60 秒，打中越多，時間越長。電池會慢慢用完，但會自動換新，不會斷電。</li>
+      </ul>
+      <p class="keys">鍵盤：← → 方向　0–5 或 ↑ ↓ 亮度　Z / X 耗電層級　空白鍵 開／關燈<br>Web:Bit：手電筒照光感＝亮度（越近越亮）　左右傾斜＝方向　A / B＝耗電層級</p>
+      <button class="btn go" id="go" type="button">開始探險</button>
+    </div>
+  </div>
+
+  <div class="over" id="end" hidden>
+    <div class="card">
+      <h2>時間到！</h2>
+      <div class="stat">
+        <div>分數<b id="eScore">0</b></div><div>怪物<b id="eNormal">0</b></div><div>BOSS<b id="eBoss">0</b></div><div>救出<b id="eHelp">0</b></div>
+      </div>
+      <p id="eBest" class="keys"></p>
+      <button class="btn go" id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+
+  <div class="over" id="wbDlg" hidden>
+    <div class="card" role="dialog" aria-labelledby="wbTitle">
+      <h2 id="wbTitle">連接 Web:Bit</h2>
+      <ol class="keys">
+        <li>板子開機，電腦連上同一個網絡，板子亮綠燈閃。</li>
+        <li>輸入板子的 Device ID（在 192.168.4.1 設定頁查看），按「連接」。</li>
+        <li>連上後先把手電筒移開，按「量環境光」；再把手電筒貼近光感，按「量最亮」。</li>
+      </ol>
+      <div class="field"><input type="text" id="wbId" placeholder="Device ID，例如 bit123abc" autocomplete="off" spellcheck="false"><button class="btn" id="wbConnect" type="button">連接</button></div>
+      <div class="status" id="wbStatus">未連接（不連接也可以用鍵盤、滑鼠玩）</div>
+      <div class="read">
+        <div>光感（左＋右）<b id="rLight">–</b></div><div>亮度<b id="rB">–</b></div><div>傾斜角<b id="rTilt">–</b></div>
+      </div>
+      <div class="meter"><i id="rMeter"></i></div>
+      <div class="field"><button class="btn" id="calBase" type="button">量環境光</button><button class="btn" id="calMax" type="button">量最亮</button></div>
+      <div class="chk">
+        <label><input type="checkbox" id="optInv">反轉左右</label>
+        <label><input type="checkbox" id="optLed" checked>板子 LED 同步顯示</label>
+      </div>
+      <button class="btn go" id="wbClose" type="button">完成</button>
+    </div>
+  </div>
+</main>
+<section class="panel" aria-label="手電筒控制台">
+  <div class="grp">
+    <div class="lab">燈光方向<span id="dirHint">← → 或拖曳畫面</span></div>
+    <div class="row">
+      <button class="arrow" id="left" type="button" aria-label="燈光向左">◀</button>
+      <input type="range" id="dir" min="0" max="1000" value="500" aria-label="燈光左右方向">
+      <button class="arrow" id="right" type="button" aria-label="燈光向右">▶</button>
+    </div>
+  </div>
+  <div class="grp">
+    <div class="lab">亮度<span id="bHint">0–5 或 ↑ ↓</span></div>
+    <div class="levels" id="levels"></div>
+  </div>
+  <div class="grp">
+    <div class="lab">耗電層級<span>耗電 <b id="drain">0%</b>／秒</span></div>
+    <div class="levels three" id="lvls"></div>
+    <div class="row"><div class="batt" style="flex:1"><div class="fill" id="fill"></div></div><b id="battTxt" style="font-size:14px">100%</b></div>
+  </div>
+  <div class="grp">
+    <div class="nums">
+      <div><div class="lab">時間</div><div class="big time" id="time">60</div></div>
+      <div><div class="lab">分數</div><div class="big" id="score">0</div><div class="sm">最高 <span id="best">0</span></div></div>
+    </div>
+  </div>
+</section>
+<script>
+{
+/* ================================================================
+   可以自行修改的設定
+   ================================================================ */
+/* 圖片：換圖只要把同名檔案放進 images 資料夾（說明見 images/說明.md） */
+const IMG={background:'images/background.jpg',ghost:'images/ghost.png',grabber:'images/grabber.png',boss:'images/boss.png',person:'images/person.png',flashlight:'images/flashlight.png'};
+/* 怪物出現的位置（以背景 1200×640 計算）：cx＝窗口中心 x、top＝窗口頂 y、w／h＝闊高。換背景圖時要跟著改 */
+const HOLES=[
+  {cx:320,top:200,w:66,h:100},{cx:440,top:200,w:66,h:100},{cx:600,top:190,w:84,h:112},{cx:760,top:200,w:66,h:100},{cx:880,top:200,w:66,h:100},
+  {cx:330,top:362,w:92,h:138},{cx:450,top:362,w:92,h:138},{cx:600,top:352,w:104,h:148},{cx:750,top:362,w:92,h:138},{cx:870,top:362,w:92,h:138}
+];
+/* 遊戲規則數字 */
+const CFG={
+  startTime:60,           // 開始時間（秒）
+  spawnEvery:3,           // 每隔幾秒冒出一隻
+  normalStay:[2.6,3.4],   // 普通怪物停留秒數（最少,最多）
+  bossNeed:5, bossStay:11, bossChance:.12,   // BOSS：要照幾秒、停留幾秒、出現機會
+  helpNeed:3, helpStay:9, helpChance:.15,    // 求救：要照幾秒、停留幾秒、出現機會
+  score:{normal:10,boss:50,help:30},         // 分數
+  bonus:{normal:2,boss:5,help:3},            // 加時（秒）
+  drainPer:.6,            // 每秒耗電＝亮度 × 層級 × 這個數（%）
+  warnAt:[50,30,10],      // 電量提醒（%）
+  hurryAt:10              // 剩幾秒出現「快到了！」
+};
+/* 測試用：網址加 ?test=1 會縮短時間、多出 BOSS 和求救 */
+if(/[?&]test=1/.test(location.search)){CFG.startTime=25;CFG.bossChance=.4;CFG.helpChance=.45}
+/* ================================================================ */
+
+const W=1200,H=640,LY=345;
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
+const dk=document.createElement('canvas'),dg=dk.getContext('2d');
+let K=1,KD=.5,OX=0;
+const rand=(a,b)=>a+Math.random()*(b-a);
+const ease=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- 圖片載入 ---------- */
+const imgs={};let imgReady=0;
+for(const[k,src]of Object.entries(IMG)){const im=new Image();im.onload=()=>{imgReady++};im.onerror=()=>toast('找不到圖片：'+src,1);im.src=src;imgs[k]=im}
+const ok=im=>im&&im.complete&&im.naturalWidth>0;
+
+/* ---------- 聲音（Web Audio 即場合成） ---------- */
+let AC=null,master=null,NB=null,muted=store.get('ghostMuted','0')==='1';
+function audio(){if(AC){AC.resume&&AC.resume();return}try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=muted?0:.8;master.connect(AC.destination);
+  NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const s=AC.createBufferSource();s.buffer=NB;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=420;f.Q.value=.8;const wg=AC.createGain();wg.gain.value=.04;const l=AC.createOscillator();l.frequency.value=.13;const lg=AC.createGain();lg.gain.value=260;l.connect(lg);lg.connect(f.frequency);s.connect(f);f.connect(wg);wg.connect(master);s.start();l.start()}catch(e){AC=null}}
+function osc(type,f0,f1,dur,vol,delay=0){if(!AC)return;const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05)}
+function noise(dur,vol,type,freq,delay=0){if(!AC)return;const t=AC.currentTime+delay,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type=type;f.frequency.value=freq;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+dur+.05)}
+function say(t){try{if(muted||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=1.1;u.pitch=1.4;speechSynthesis.speak(u)}catch(e){}}
+const SFX={
+  pop(){osc('square',300,900,.12,.1);osc('sine',900,1600,.15,.12,.05);noise(.12,.08,'highpass',3000)},
+  appear(){noise(.4,.04,'bandpass',900)},
+  boss(){osc('sawtooth',90,45,1.2,.16);osc('sawtooth',95,48,1.2,.1,.05);noise(1,.1,'lowpass',300)},
+  bossHit(){osc('square',180,60,.6,.14);noise(.5,.15,'lowpass',800);[523,659,784,1047].forEach((f,i)=>osc('triangle',f,0,.35,.12,.12*i))},
+  help(){for(let i=0;i<3;i++){osc('square',880,0,.16,.06,i*.32);osc('square',660,0,.16,.06,i*.32+.16)}},
+  saved(){[659,784,988,1319].forEach((f,i)=>osc('sine',f,0,.4,.14,.1*i))},
+  fail(){osc('triangle',400,150,.7,.12)},
+  zap(){osc('sine',1200+Math.random()*300,0,.05,.025)},
+  warn(){osc('square',988,0,.12,.09);osc('square',988,0,.12,.09,.18)},
+  refill(){noise(.05,.2,'highpass',3000);osc('sine',520,1040,.25,.12,.05)},
+  click(){noise(.03,.12,'highpass',2500)},
+  tick(){osc('sine',1400,0,.07,.09)},
+  hurry(){osc('square',660,880,.25,.08);osc('square',880,1100,.25,.08,.25)},
+  end(){[784,659,523,392].forEach((f,i)=>osc('triangle',f,0,.45,.14,.18*i))}
+};
+
+/* ---------- 遊戲狀態 ---------- */
+let phase='intro',score=0,best=+store.get('ghostHouseBest2',0)||0,timeLeft=CFG.startTime,spawnT=1,B=3,saved=3,level=2,bat=100,warnIdx=0,hurried=false,lastTick=0;
+let lx=W/2,tx=W/2,hold=0,T=0,uid=0,stats={normal:0,boss:0,help:0};
+const keys={L:0,R:0},floats=[],ents=[];
+const rad=()=>(80+B*18)*[.85,1,1.2][level-1];
+const lightOn=()=>B>0;
+
+/* ---------- 介面 ---------- */
+const lvBox=$('levels');lvBox.innerHTML=[0,1,2,3,4,5].map(n=>`<button class="lv" type="button" data-n="${n}" aria-pressed="false" aria-label="亮度 ${n}">${n?n:'關'}<i style="width:${n?6+n*5:6}px"></i></button>`).join('');
+const bBtns=[...lvBox.children];
+lvBox.addEventListener('click',e=>{const b=e.target.closest('.lv');if(b)setB(+b.dataset.n)});
+const lvlBox=$('lvls');lvlBox.innerHTML=[1,2,3].map(n=>`<button class="lv" type="button" data-n="${n}" aria-pressed="false" aria-label="耗電層級 ${n}">${n}</button>`).join('');
+const lvlBtns=[...lvlBox.children];
+lvlBox.addEventListener('click',e=>{const b=e.target.closest('.lv');if(b)setLevel(+b.dataset.n)});
+let toastT=0;function toast(msg,warn){const t=$('toast');t.textContent=msg;t.className='toast show'+(warn?' warn':'');toastT=2.4}
+let bannerT=0;function banner(main,sub,cls,dur=2.4){const b=$('banner');b.innerHTML='';b.append(main);if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s)}b.className='banner show '+(cls||'');bannerT=dur}
+function setB(n,fromWB){n=Math.max(0,Math.min(5,n));if(WB.useLight&&!fromWB)return;if(n===B)return;if(n>0)saved=n;if(!fromWB)SFX.click();B=n;ui()}
+function setLevel(n){n=Math.max(1,Math.min(3,n));if(n===level)return;level=n;SFX.click();toast('耗電層級 '+n+(n===3?'（光圈最大，最耗電）':n===1?'（省電，光圈較小）':''));ui()}
+function ui(){bBtns.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===B));b.disabled=WB.useLight});lvlBtns.forEach((b,i)=>b.setAttribute('aria-pressed',String(i+1===level)));
+  $('drain').textContent=(Math.round(B*level*CFG.drainPer*10)/10)+'%';$('score').textContent=score;$('best').textContent=best;
+  $('bHint').textContent=WB.useLight?'由 Web:Bit 光感控制':'0–5 或 ↑ ↓';$('dirHint').textContent=WB.useTilt?'由 Web:Bit 傾斜控制':'← → 或拖曳畫面';
+  $('left').disabled=$('right').disabled=$('dir').disabled=WB.useTilt}
+let lastBatTxt='';function batUI(){const v=Math.ceil(bat);const s=v+'%';if(s===lastBatTxt)return;lastBatTxt=s;$('battTxt').textContent=s;const f=$('fill');f.style.width=v+'%';f.style.background=v>50?'var(--ok)':v>20?'#e9c44f':'var(--red)'}
+let lastTimeTxt='';function timeUI(){const s=String(Math.max(0,Math.ceil(timeLeft)));if(s===lastTimeTxt)return;lastTimeTxt=s;const el=$('time');el.textContent=s;el.classList.toggle('low',timeLeft<=CFG.hurryAt)}
+
+function reset(){score=0;timeLeft=CFG.startTime;spawnT=1;bat=100;warnIdx=0;hurried=false;lastTick=0;ents.length=0;floats.length=0;stats={normal:0,boss:0,help:0};if(!WB.useLight){B=3;saved=3}lastBatTxt=lastTimeTxt='';ui();batUI();timeUI()}
+function start(){audio();reset();phase='play';$('intro').hidden=true;$('end').hidden=true;banner('開始！','照住冒出來的怪物','',1.4)}
+$('go').onclick=()=>{if(phase==='pause'){audio();phase='play';$('intro').hidden=true}else start()};
+$('again').onclick=start;
+$('help').onclick=()=>{if(phase==='play'){phase='pause';$('go').textContent='繼續探險'}$('intro').hidden=false};
+$('restart').onclick=()=>start();
+$('mute').textContent='聲音：'+(muted?'關':'開');
+$('mute').onclick=e=>{muted=!muted;store.set('ghostMuted',muted?'1':'0');if(master)master.gain.value=muted?0:.8;e.currentTarget.textContent='聲音：'+(muted?'關':'開');e.currentTarget.setAttribute('aria-pressed',String(muted))};
+
+const dir=$('dir');const lo=()=>OX+60,hi=()=>W-OX-60,clampX=x=>Math.max(lo(),Math.min(hi(),x)),toX=v=>lo()+v/1000*(hi()-lo()),syncDir=()=>{dir.value=Math.round((tx-lo())/(hi()-lo())*1000)};
+dir.addEventListener('input',()=>{tx=toX(+dir.value)});
+for(const[id,d]of[['left',-1],['right',1]]){const b=$(id);b.addEventListener('pointerdown',e=>{hold=d;b.setPointerCapture(e.pointerId)});for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{if(hold===d)hold=0})}
+function aim(e){if(WB.useTilt)return;const r=cv.getBoundingClientRect();tx=clampX(OX+(e.clientX-r.left)/r.width*(W-2*OX));syncDir()}
+let drag=false;cv.addEventListener('pointerdown',e=>{drag=true;cv.setPointerCapture(e.pointerId);aim(e)});cv.addEventListener('pointermove',e=>{if(drag)aim(e)});
+for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,()=>drag=false);
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type==='text')return;if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;const k=e.key;
+  if(k==='ArrowLeft'||k==='a'||k==='A'){keys.L=1;e.preventDefault()}else if(k==='ArrowRight'||k==='d'||k==='D'){keys.R=1;e.preventDefault()}
+  else if(k==='ArrowUp'||k==='w'||k==='W'){setB(B+1);e.preventDefault()}else if(k==='ArrowDown'||k==='s'||k==='S'){setB(B-1);e.preventDefault()}
+  else if(k==='z'||k==='Z'||k==='['){setLevel(level-1)}else if(k==='x'||k==='X'||k===']'){setLevel(level+1)}
+  else if(/^[0-5]$/.test(k))setB(+k);else if(k===' '){e.preventDefault();setB(B>0?0:saved)}});
+addEventListener('keyup',e=>{const k=e.key;if(k==='ArrowLeft'||k==='a'||k==='A')keys.L=0;if(k==='ArrowRight'||k==='d'||k==='D')keys.R=0});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='play')$('help').click()});
+
+function fit(){const r=stage.getBoundingClientRect();if(!r.width||!r.height)return;const vw=Math.max(780,Math.min(W,r.width/r.height*H)),s=Math.min(r.width/vw,r.height/H),dpr=Math.min(2,devicePixelRatio||1);OX=(W-vw)/2;
+  cv.style.width=Math.floor(vw*s)+'px';cv.style.height=Math.floor(H*s)+'px';K=s*dpr;cv.width=Math.round(vw*K);cv.height=Math.round(H*K);tx=clampX(tx);lx=clampX(lx);
+  KD=Math.max(.4,K*.5);dk.width=Math.round(W*KD);dk.height=Math.round(H*KD)}
+const ro=new ResizeObserver(fit);ro.observe(stage);
+
+/* ================================================================
+   Web:Bit 連接（光感＝亮度、傾斜＝方向、A/B＝耗電層級、LED 同步）
+   ================================================================ */
+const WB={state:'off',b:null,useLight:false,useTilt:false,raw:-1,val:0,base:null,max:null,pitch:0,inv:store.get('ghostWBinv','0')==='1',led:store.get('ghostWBled','1')==='1',lastLed:'',ledT:0,flash:0,flashColor:'',firstT:0};
+$('wbId').value=store.get('ghostWBid','');$('optInv').checked=WB.inv;$('optLed').checked=WB.led;
+$('optInv').onchange=e=>{WB.inv=e.target.checked;store.set('ghostWBinv',WB.inv?'1':'0')};
+$('optLed').onchange=e=>{WB.led=e.target.checked;store.set('ghostWBled',WB.led?'1':'0');if(!WB.led)ledOff()};
+$('wbBtn').onclick=()=>{if(phase==='play'){phase='pause';$('go').textContent='繼續探險'}$('wbDlg').hidden=false};
+$('wbClose').onclick=()=>{$('wbDlg').hidden=true;if(phase==='pause'){$('intro').hidden=false}};
+function wbStatus(t,cls){$('wbStatus').textContent=t;$('wbDot').className='dot '+(cls||'')}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error(src));document.head.appendChild(s)})}
+async function wbLoad(){if(window.boardReady&&window.boardInit_)return;window.gtag=window.gtag||function(){};const base='https://webbit.webduino.io/blockly/dist/';
+  for(const f of['lib/webduino-all.min.js','edu.min.js','edu-mpu9250.min.js','edu-blockly.min.js','Bit.min.js','webduino-blockly.min.js'])await loadScript(base+f)}
+$('wbConnect').onclick=async()=>{const id=$('wbId').value.trim();if(!id){wbStatus('請先輸入 Device ID','err');return}if(WB.state==='connecting'||WB.state==='on')return;
+  store.set('ghostWBid',id);WB.state='connecting';wbStatus('載入 Web:Bit 程式庫…','wait');
+  try{await wbLoad()}catch(e){WB.state='off';wbStatus('載入失敗，請檢查網絡：'+e.message,'err');return}
+  wbStatus('連接中…（板子要亮綠燈閃）','wait');
+  const timer=setTimeout(()=>{if(WB.state==='connecting')wbStatus('仍在連接…請確認 Device ID 和板子已上線','wait')},12000);
+  try{boardReady({board:'Bit',device:id,transport:'mqtt',multi:true},async board=>{
+    clearTimeout(timer);
+    try{
+      const b=await boardInit_(board,100,0);
+      await detectInit_(b,{left:true,right:true,ang:true});
+      WB.b=b;WB.state='on';WB.base=null;WB.max=null;WB.raw=-1;WB.firstT=0;WB.lastLed='';
+      b._bit_btnA_.on('pressed',()=>setLevel(level-1));
+      b._bit_btnB_.on('pressed',()=>setLevel(level+1));
+      board.once(webduino.BoardEvent.DISCONNECT,()=>{WB.state='off';WB.b=null;WB.useLight=WB.useTilt=false;wbStatus('已中斷連線','err');$('hud').classList.remove('show');ui();toast('Web:Bit 已中斷，改用鍵盤控制',1)});
+      WB.useLight=WB.useTilt=true;wbStatus('已連接！先移開手電筒按「量環境光」，再貼近按「量最亮」','on');$('hud').classList.add('show');ui();toast('Web:Bit 已連接');SFX.refill();
+    }catch(err){WB.state='off';wbStatus('初始化失敗：'+err.message,'err')}
+  })}catch(err){clearTimeout(timer);WB.state='off';wbStatus('連接失敗：'+err.message,'err')}};
+$('calBase').onclick=()=>{if(WB.raw<0){wbStatus('還沒收到光感數值','err');return}WB.base=WB.val;if(WB.max!==null&&WB.max<WB.base+60)WB.max=WB.base+60;wbStatus('已量環境光：'+Math.round(WB.base),'on')};
+$('calMax').onclick=()=>{if(WB.raw<0){wbStatus('還沒收到光感數值','err');return}if(WB.base===null)WB.base=WB.val-200;WB.max=Math.max(WB.val,WB.base+60);wbStatus('已量最亮：'+Math.round(WB.max),'on')};
+function wbUpdate(dt){
+  const b=WB.b;if(!b||WB.state!=='on')return;
+  const d=b._bit_detected_val_||{},l=d.left,r=d.right;
+  if(l===220&&r===132&&WB.raw<0)return;            /* 連線初期的假預設值，等真數值 */
+  const raw=(+l||0)+(+r||0);
+  if(WB.raw<0){WB.firstT+=dt;if(WB.firstT<1.2){WB.val=raw;return}WB.raw=raw;WB.val=raw}
+  WB.raw=raw;WB.val+=(raw-WB.val)*Math.min(1,dt*12);
+  if(WB.base===null)WB.base=WB.val;
+  if(WB.val<WB.base)WB.base+=(WB.val-WB.base)*Math.min(1,dt*2);     /* 環境變暗：基準跟著下降 */
+  if(WB.max===null)WB.max=WB.base+700;
+  if(WB.val>WB.max)WB.max=WB.val;
+  const frac=(WB.val-WB.base)/Math.max(60,WB.max-WB.base);
+  const nb=frac<.08?0:Math.min(5,1+Math.floor((frac-.08)/.184));
+  if(WB.useLight)setB(nb,true);
+  const ang=b._bit_mpu9250_val_||{};WB.pitch=+ang.pitch||0;
+  if(WB.useTilt){const p=Math.max(-40,Math.min(40,WB.pitch))*(WB.inv?-1:1);tx=clampX(W/2-p/40*(hi()-lo())/2);syncDir()}
+  $('rLight').textContent=Math.round(WB.val);$('rB').textContent=B;$('rTilt').textContent=Math.round(WB.pitch)+'°';$('rMeter').style.width=Math.max(0,Math.min(100,frac*100))+'%';
+  $('hudLight').textContent=Math.round(WB.val);$('hudB').textContent=B;$('hudTilt').textContent=Math.round(WB.pitch)+'°';
+  /* 板子 LED 同步：底排＝亮度格數，中間＝打中閃燈（用暗色，避免照到光感） */
+  WB.ledT-=dt;if(WB.flash>0)WB.flash-=dt;
+  if(WB.led&&WB.ledT<=0){WB.ledT=.2;const px=new Array(25).fill('000000');
+    for(let i=0;i<B;i++)px[20+i]='181000';
+    for(let i=0;i<level;i++)px[i]='000818';
+    if(ents.some(e=>e.type==='boss'&&e.state==='up'))px[4]='200000';
+    if(WB.flash>0)for(const i of[6,7,8,11,13,16,17,18])px[i]=WB.flashColor;
+    const s=px.map((c,i)=>(i<16?'0':'')+i.toString(16)+c).join('');
+    if(s!==WB.lastLed){WB.lastLed=s;try{b._bit_matrix_.setColor(s)}catch(e){}}}
+}
+function ledFlash(c){WB.flash=.5;WB.flashColor=c;WB.ledT=0}
+function ledOff(){try{WB.b&&WB.b._bit_matrix_.off()}catch(e){}WB.lastLed=''}
+
+/* ================================================================
+   打地鼠：出現、照到、得分
+   ================================================================ */
+function spawn(){
+  const busy=new Set(ents.map(e=>e.hole));const free=HOLES.map((h,i)=>i).filter(i=>!busy.has(i));if(!free.length)return;
+  const hole=free[Math.random()*free.length|0];
+  const hasBoss=ents.some(e=>e.type==='boss'),hasHelp=ents.some(e=>e.type==='help');
+  let type='normal';const r=Math.random();
+  if(!hasBoss&&r<CFG.bossChance)type='boss';else if(!hasHelp&&r<CFG.bossChance+CFG.helpChance)type='help';
+  const stay=type==='boss'?CFG.bossStay:type==='help'?CFG.helpStay:rand(...CFG.normalStay);
+  ents.push({id:++uid,type,hole,t:0,stay,rise:0,state:'up',prog:0,hitT:0,zapT:0});
+  if(type==='boss'){SFX.boss();banner('BOSS 出現！','照住牠 '+CFG.bossNeed+' 秒才能趕走','red',2.2)}
+  else if(type==='help'){SFX.help();say('救命呀！');banner('有人求救！','照住纏住他的怪物 '+CFG.helpNeed+' 秒','blue',2.6)}
+  else SFX.appear();
+}
+function geo(e){const h=HOLES[e.hole],bot=h.top+h.h;let sh,sw;
+  if(e.type==='boss'){sh=h.h*1.55;sw=sh*360/420}else if(e.type==='help'){sh=h.h*.95;sw=sh*200/300}else{sh=h.h*1.05;sw=sh*.8}
+  const k=e.state==='hit'?1:ease(e.rise),top=bot-sh*k;
+  let cx=h.cx,cy=top+sh*.45;
+  if(e.type==='help'){cx=h.cx+h.w*.32;cy=top-sh*.02}   /* 纏人怪物在人物右上方 */
+  return{h,bot,sh,sw,top,cx,cy,k}}
+function hit(e){e.state='hit';e.hitT=0;const g=geo(e),t=e.type;
+  score+=CFG.score[t];timeLeft+=CFG.bonus[t];stats[t]++;
+  floats.push({x:g.cx,y:g.cy-20,txt:'+'+CFG.score[t],c:'#ffcf6b',t:1.1},{x:g.cx,y:g.cy+18,txt:'+'+CFG.bonus[t]+'秒',c:'#86d68f',t:1.1,s:22});
+  if(t==='boss'){SFX.bossHit();banner('打倒 BOSS！','+'+CFG.score.boss+' 分　+'+CFG.bonus.boss+' 秒','',1.8);ledFlash('201000')}
+  else if(t==='help'){SFX.saved();banner('救出來了！','+'+CFG.score.help+' 分　+'+CFG.bonus.help+' 秒','blue',1.8);ledFlash('001020')}
+  else{SFX.pop();ledFlash('002000')}
+  if(score>best){best=score;store.set('ghostHouseBest2',best)}
+  if(timeLeft>CFG.hurryAt+2)hurried=false;
+  ui()}
+function endGame(){phase='over';SFX.end();$('eScore').textContent=score;$('eNormal').textContent=stats.normal;$('eBoss').textContent=stats.boss;$('eHelp').textContent=stats.help;
+  $('eBest').textContent=score>=best&&score>0?'新的最高分！':'最高分：'+best;$('end').hidden=false;$('banner').className='banner'}
+
+/* ---------- 每格更新 ---------- */
+function update(dt){
+  wbUpdate(dt);
+  const d=(keys.R-keys.L)+hold;if(d&&!WB.useTilt){tx=clampX(tx+d*620*dt);syncDir()}
+  lx+=(tx-lx)*Math.min(1,dt*10);
+  if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('show')}
+  if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner').classList.remove('show')}
+  for(const f of floats){f.t-=dt;f.y-=30*dt}for(let i=floats.length-1;i>=0;i--)if(floats[i].t<=0)floats.splice(i,1);
+  if(phase!=='play')return;
+  /* 時間 */
+  timeLeft-=dt;timeUI();
+  if(timeLeft<=CFG.hurryAt&&!hurried){hurried=true;SFX.hurry();banner('快到了！加油！','打中怪物可以加時間','red pulse',2.6)}
+  if(timeLeft<=CFG.hurryAt&&timeLeft>0){const s=Math.ceil(timeLeft);if(s!==lastTick){lastTick=s;SFX.tick()}}
+  if(timeLeft<=0){timeLeft=0;timeUI();endGame();return}
+  /* 電池（無限：用完自動換新） */
+  if(B>0){bat-=B*level*CFG.drainPer*dt;
+    while(warnIdx<CFG.warnAt.length&&bat<=CFG.warnAt[warnIdx]){SFX.warn();toast('電量剩 '+CFG.warnAt[warnIdx]+'%！',1);warnIdx++}
+    if(bat<=0){bat=100;warnIdx=0;SFX.refill();toast('已自動換上新電池！')}}
+  batUI();
+  /* 出怪 */
+  spawnT-=dt;if(spawnT<=0){spawnT=CFG.spawnEvery;spawn()}
+  /* 怪物 */
+  const r=rad();
+  for(let i=ents.length-1;i>=0;i--){const e=ents[i];e.t+=dt;
+    if(e.state==='hit'){e.hitT+=dt;if(e.hitT>.5)ents.splice(i,1);continue}
+    if(e.state==='leave'){e.rise-=dt/.3;if(e.rise<=0)ents.splice(i,1);continue}
+    e.rise=Math.min(1,e.rise+dt/.3);
+    const g=geo(e),lit=lightOn()&&e.rise>.5&&Math.hypot(g.cx-lx,g.cy-LY)<r+g.sh*.18;e.lit=lit;
+    if(e.type==='normal'){if(lit){hit(e);continue}}
+    else{const need=e.type==='boss'?CFG.bossNeed:CFG.helpNeed;
+      if(lit){e.prog+=dt;e.zapT-=dt;if(e.zapT<=0){e.zapT=.12;SFX.zap()}}else e.prog=Math.max(0,e.prog-dt*.4);
+      if(e.prog>=need){hit(e);continue}}
+    if(e.t>e.stay){e.state='leave';if(e.type==='help'){SFX.fail();toast('沒能救出……下次要快一點！',1)}}
+  }
+}
+
+/* ---------- 每格繪畫 ---------- */
+function drawEnt(e,alpha){const g=geo(e),h=g.h;
+  ctx.save();ctx.beginPath();ctx.rect(h.cx-g.sw*1.2,0,g.sw*2.4,g.bot);ctx.clip();
+  let sc=1,a=alpha;if(e.state==='hit'){sc=1+e.hitT*1.2;a*=Math.max(0,1-e.hitT/.5)}
+  const wob=Math.sin(T*3+e.id)*2+(e.lit?(Math.random()-.5)*5:0);
+  ctx.globalAlpha=a;
+  if(e.type==='help'){
+    const pw=g.sw,ph=g.sh;if(ok(imgs.person))ctx.drawImage(imgs.person,h.cx-h.w*.12-pw/2,g.top,pw,ph);
+    const gw=h.h*.62,gh=gw*300/240;const gx=g.cx-gw/2+wob,gy=g.cy-gh/2;
+    if(ok(imgs.grabber)){ctx.translate(g.cx,g.cy);ctx.scale(sc,sc);ctx.translate(-g.cx,-g.cy);ctx.drawImage(imgs.grabber,gx,gy,gw,gh)}
+  }else{
+    const im=e.type==='boss'?imgs.boss:imgs.ghost;
+    ctx.translate(h.cx,g.top+g.sh/2);ctx.scale(sc,sc);ctx.translate(-h.cx,-(g.top+g.sh/2));
+    if(ok(im))ctx.drawImage(im,h.cx-g.sw/2+wob,g.top,g.sw,g.sh);
+  }
+  ctx.restore();ctx.globalAlpha=1}
+function ring(x,y,rr,p,col){ctx.lineWidth=7;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.beginPath();ctx.arc(x,y,rr,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle=col;ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,rr,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,p));ctx.stroke()}
+function render(){
+  ctx.setTransform(K,0,0,K,-OX*K,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  if(ok(imgs.background))ctx.drawImage(imgs.background,0,0,W,H);else{ctx.fillStyle='#0c1714';ctx.fillRect(0,0,W,H)}
+  ctx.fillStyle='rgba(190,205,215,.05)';for(let i=0;i<6;i++){const x=((T*14*(1+i*.3)+i*260)%(W+400))-200;ctx.beginPath();ctx.ellipse(x,480+i*14,220,26,0,0,Math.PI*2);ctx.fill()}
+  for(const e of ents)drawEnt(e,1);
+  const r=rad(),on=lightOn();let I=on?.52+B*.096:0;if(on&&bat<12&&Math.random()<.18)I*=.35;
+  const fx=W/2+(lx-W/2)*.25,fy=H+40,ang=Math.atan2(LY-fy,lx-fx),hx=fx+Math.cos(ang)*150,hy=fy+Math.sin(ang)*150;
+  dg.setTransform(KD,0,0,KD,0,0);dg.globalCompositeOperation='source-over';dg.clearRect(0,0,W,H);
+  dg.fillStyle='rgba(2,4,6,.86)';dg.fillRect(0,0,W,H);dg.globalCompositeOperation='destination-out';
+  const mg=dg.createRadialGradient(835,58,0,835,58,240);mg.addColorStop(0,'rgba(0,0,0,.55)');mg.addColorStop(1,'rgba(0,0,0,0)');dg.fillStyle=mg;dg.beginPath();dg.arc(835,58,240,0,Math.PI*2);dg.fill();
+  if(I>0){const lg=dg.createRadialGradient(lx,LY,0,lx,LY,r);lg.addColorStop(0,`rgba(0,0,0,${I})`);lg.addColorStop(.62,`rgba(0,0,0,${I*.9})`);lg.addColorStop(1,'rgba(0,0,0,0)');dg.fillStyle=lg;dg.beginPath();dg.arc(lx,LY,r,0,Math.PI*2);dg.fill();
+    const px=-Math.sin(ang)*r*.8,py=Math.cos(ang)*r*.8,bm=dg.createLinearGradient(hx,hy,lx,LY);bm.addColorStop(0,`rgba(0,0,0,${I*.35})`);bm.addColorStop(1,`rgba(0,0,0,${I*.12})`);
+    dg.fillStyle=bm;dg.beginPath();dg.moveTo(hx-px*.12,hy-py*.12);dg.lineTo(lx-px,LY-py);dg.lineTo(lx+px,LY+py);dg.lineTo(hx+px*.12,hy+py*.12);dg.fill()}
+  ctx.drawImage(dk,0,0,W,H);
+  /* 在黑暗中也看得見怪物的輪廓（打地鼠要找得到） */
+  for(const e of ents)if(!e.lit)drawEnt(e,e.type==='boss'?.55:.38);
+  if(I>0){ctx.globalCompositeOperation='lighter';const wg=ctx.createRadialGradient(lx,LY,0,lx,LY,r);wg.addColorStop(0,`rgba(255,200,110,${.1*I})`);wg.addColorStop(1,'rgba(255,200,110,0)');ctx.fillStyle=wg;ctx.beginPath();ctx.arc(lx,LY,r,0,Math.PI*2);ctx.fill();ctx.globalCompositeOperation='source-over'}
+  for(const e of ents){if(e.state!=='up')continue;const g=geo(e);
+    if(e.type==='boss'){ring(g.cx,g.cy,g.sw*.5,e.prog/CFG.bossNeed,'#ff5a4e');ctx.font='700 18px "Microsoft JhengHei",sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffd0cb';ctx.fillText(Math.max(0,CFG.bossNeed-e.prog).toFixed(1)+' 秒',g.cx,g.top-6)}
+    if(e.type==='help'){ring(g.cx,g.cy,g.h.h*.42,e.prog/CFG.helpNeed,'#7fc4ff');
+      const bx=g.h.cx-g.h.w*.55,by=g.top-8;ctx.fillStyle='#fff';ctx.strokeStyle='#1d1d22';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(bx-34,by-26,68,26,8);ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.moveTo(bx+4,by);ctx.lineTo(bx+14,by+10);ctx.lineTo(bx+14,by);ctx.fill();ctx.fillStyle='#d23a2e';ctx.font='900 16px "Microsoft JhengHei",sans-serif';ctx.textAlign='center';ctx.fillText('HELP!',bx,by-8)}}
+  /* 手電筒 */
+  ctx.save();ctx.translate(fx,fy);ctx.rotate(ang+Math.PI/2);if(ok(imgs.flashlight))ctx.drawImage(imgs.flashlight,-30,-160,60,165);
+  ctx.fillStyle=I>0?`rgba(255,226,150,${.4+I*.6})`:'rgba(60,64,68,.8)';ctx.beginPath();ctx.ellipse(0,-152,20,5,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  ctx.textAlign='center';for(const f of floats){ctx.font=`900 ${f.s||32}px "Noto Serif TC",serif`;ctx.globalAlpha=Math.min(1,f.t/.4);ctx.fillStyle=f.c;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.lineWidth=5;ctx.strokeText(f.txt,f.x,f.y);ctx.fillText(f.txt,f.x,f.y)}ctx.globalAlpha=1;
+  const vg=ctx.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*1.05);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+}
+let last=performance.now();
+function loop(now){const dt=Math.min(.25,(now-last)/1000);last=now;T+=dt;update(dt);render();requestAnimationFrame(loop)}
+fit();ui();batUI();timeUI();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
