@@ -311,8 +311,9 @@ $('wbBtn').onclick=()=>{if(phase==='play'){phase='pause';$('go').textContent='�
 $('wbClose').onclick=()=>{$('wbDlg').hidden=true;if(phase==='pause'){$('intro').hidden=false}};
 function wbStatus(t,cls){$('wbStatus').textContent=t;$('wbDot').className='dot '+(cls||'')}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error(src));document.head.appendChild(s)})}
-async function wbLoad(){if(window.boardReady&&window.boardInit_)return;window.gtag=window.gtag||function(){};const base='https://webbit.webduino.io/blockly/dist/';
-  for(const f of['lib/webduino-all.min.js','edu.min.js','edu-mpu9250.min.js','edu-blockly.min.js','Bit.min.js','webduino-blockly.min.js'])await loadScript(base+f)}
+/* Web:Bit 程式庫放在 vendor/webduino（官方伺服器不准其他網站直接載入） */
+async function wbLoad(){if(window.boardReady&&window.boardInit_)return;window.gtag=window.gtag||function(){};const base='vendor/webduino/';
+  for(const f of['webduino-all.min.js','edu.min.js','edu-mpu9250.min.js','edu-blockly.min.js','Bit.min.js','webduino-blockly.min.js'])await loadScript(base+f)}
 $('wbConnect').onclick=async()=>{const id=$('wbId').value.trim();if(!id){wbStatus('請先輸入 Device ID','err');return}if(WB.state==='connecting'||WB.state==='on')return;
   store.set('ghostWBid',id);WB.state='connecting';wbStatus('載入 Web:Bit 程式庫…','wait');
   try{await wbLoad()}catch(e){WB.state='off';wbStatus('載入失敗，請檢查網絡：'+e.message,'err');return}
