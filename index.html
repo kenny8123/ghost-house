@@ -365,6 +365,36 @@ function ledFlash(c){WB.flash=.5;WB.flashColor=c;WB.ledT=0}
 function ledOff(){try{WB.b&&WB.b._bit_matrix_.off()}catch(e){}WB.lastLed=''}
 
 /* ================================================================
+   積木橋接（?bridge=1）：遊戲放在 Web:Bit 積木的展示區裏，
+   由積木讀板子（光感左右、pitch、A/B 次數）再傳數值過來；
+   LED 畫面傳回給 Web:Bit 頁面，由它交給板子顯示。
+   ================================================================ */
+const BRIDGE=/[?&]bridge=1/.test(location.search)&&window.parent!==window;
+const BRIDGE_ORIGIN='https://webbit.webduino.io';
+if(BRIDGE){
+  const BR={a:null,b:null,lastT:0};
+  const send=m=>{try{window.parent.postMessage(m,BRIDGE_ORIGIN)}catch(e){}};
+  const fake={_bit_detected_val_:{left:0,right:0},_bit_mpu9250_val_:{pitch:0},
+    _bit_matrix_:{setColor:s=>send({ghLed:s}),off:()=>send({ghLed:'off'})}};
+  $('wbConnect').disabled=true;$('wbId').disabled=true;$('wbId').placeholder='積木版：由 Web:Bit 積木連接板子';
+  wbStatus('等待 Web:Bit 積木傳來數值…（請在 Web:Bit 按「執行」）','wait');
+  window.addEventListener('message',e=>{
+    if(e.origin!==BRIDGE_ORIGIN||e.source!==window.parent)return;
+    const m=e.data;if(!m||m.gh!==1)return;
+    const num=v=>{v=+v;return isFinite(v)?v:0};
+    fake._bit_detected_val_.left=num(m.l);fake._bit_detected_val_.right=num(m.r);fake._bit_mpu9250_val_.pitch=num(m.p);
+    const a=num(m.a),b=num(m.b);
+    if(BR.a!==null&&a>BR.a)setLevel(level-1);
+    if(BR.b!==null&&b>BR.b)setLevel(level+1);
+    BR.a=a;BR.b=b;BR.lastT=performance.now();
+    if(WB.state!=='on'){WB.b=fake;WB.state='on';WB.base=null;WB.max=null;WB.raw=-1;WB.firstT=0;WB.lastLed='';
+      WB.useLight=WB.useTilt=true;wbStatus('積木已連接！先移開手電筒按「量環境光」，再貼近按「量最亮」','on');$('hud').classList.add('show');ui();toast('Web:Bit 積木已連接');SFX.refill()}
+  });
+  setInterval(()=>{if(WB.state==='on'&&performance.now()-BR.lastT>3000){WB.state='off';WB.b=null;WB.useLight=WB.useTilt=false;
+    wbStatus('3 秒沒有收到積木數值（板子斷線或程式停止了）','err');$('hud').classList.remove('show');ui();toast('Web:Bit 積木停止了，改用鍵盤控制',1)}},1000);
+}
+
+/* ================================================================
    打地鼠：出現、照到、得分
    ================================================================ */
 function spawn(){
